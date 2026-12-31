@@ -16,16 +16,31 @@ cell outputs when it is saved.
 
 ## Model setup
 
-`Shopify.ipynb` runs `Qwen/Qwen2.5-1.5B-Instruct` with vLLM on Colab's free T4 GPU, using `float16` and
-`max_model_len=1024`. The short context caps the KV cache at about 28 MiB per shopper, so 20 at once need at most
-about 560 MiB.
+`Shopify.ipynb` runs `Qwen/Qwen2.5-1.5B-Instruct` with vLLM on Colab's free T4 GPU, using `float16`.
 
-The notebook sends 20 questions from `Shopper_Question_Replay.csv` in one batch. It asks you to upload the file,
-which is not stored in this repo.
+**Context length:** the notebook counts the tokens in all 20 prompts with the Qwen tokenizer, then sets
+`MAX_MODEL_LEN` to the longest prompt + 256 reply tokens + 64 spare. With the sample stock that is
+159 + 256 + 64 = 479. The KV cache then needs at most about 13 MiB per shopper, or 262 MiB for 20 at once.
 
-The last cell saves the run to `results/shopper_run_20.csv`, with one row per product SKU: `question`, `sku`,
-`reply` and `seconds`. `seconds` runs from when the question was queued to its last token. The questions run
-together, so these times overlap and do not add up to the batch time.
+## Stock lookup
+
+Before the model answers, the notebook looks up the product's stock and sizes and adds them to the prompt. It matches
+on shop and SKU together, because different shops reuse the same SKU.
+
+**The default stock numbers are made up.** The notebook generates them as sample data. To use real stock, upload
+`/content/products.csv` in Colab with the columns `shop_domain`, `product_sku`, `size` and `stock`.
+
+The run sends 20 questions from `Shopper_Question_Replay.csv` in one batch: 10 stock questions and the first 10 rows
+of the file. It asks you to upload the file, which is not stored in this repo.
+
+## Results
+
+- `results/shopper_run_20_stock.csv` is written by the current notebook. It has `question`, `sku`, `size`,
+  `stock_info` (what the model was told), `stock_source` (`sample` or `real`), `reply` and `seconds`.
+- `results/shopper_run_20.csv` is the first run, before the stock lookup, on the first 20 rows.
+
+`seconds` runs from when the question was queued to its last token. The questions run together, so these times overlap
+and do not add up to the batch time.
 
 To save to GitHub, create a fine-grained token for this repo only, with **Contents: Read and write**, and add it to
 Colab's Secrets panel as `GITHUB_TOKEN`. Without it, the notebook downloads the file instead.
