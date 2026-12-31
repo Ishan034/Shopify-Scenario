@@ -20,12 +20,18 @@ cell outputs when it is saved.
 
 **Context length:** the notebook counts the tokens in all 20 prompts with the Qwen tokenizer, then sets
 `MAX_MODEL_LEN` to the longest prompt + 256 reply tokens + 64 spare. With the sample stock that is
-159 + 256 + 64 = 479. The KV cache then needs at most about 13 MiB per shopper, or 262 MiB for 20 at once.
+309 + 256 + 64 = 629. The KV cache then needs at most about 17 MiB per shopper, or 344 MiB for 20 at once.
 
 ## Stock lookup
 
-Before the model answers, the notebook looks up the product's stock and sizes and adds them to the prompt. It matches
-on shop and SKU together, because different shops reuse the same SKU.
+Before the model answers, the notebook looks up the product's stock and sizes. It matches on shop and SKU together,
+because different shops reuse the same SKU. Each reply then has two parts:
+
+1. **Stock sentence, written by code**, so it always matches the data. In an earlier run the model was given the stock
+   but still said a sold-out size was available.
+2. **One follow-up sentence from the model** for the rest of the question. A keyword check looks for claims the model
+   can't support, such as a delivery promise or "it will fit", and replaces those sentences with a safe one. It can
+   miss unusual wording, so review replies before relying on them.
 
 **The default stock numbers are made up.** The notebook generates them as sample data. To use real stock, upload
 `/content/products.csv` in Colab with the columns `shop_domain`, `product_sku`, `size` and `stock`.
@@ -36,7 +42,9 @@ of the file. It asks you to upload the file, which is not stored in this repo.
 ## Results
 
 - `results/shopper_run_20_stock.csv` is written by the current notebook. It has `question`, `sku`, `size`,
-  `stock_info` (what the model was told), `stock_source` (`sample` or `real`), `reply` and `seconds`.
+  `stock_info` (the stock sentence), `stock_source` (`sample` or `real`), `reply` (what the shopper sees),
+  `model_text` (the model's own sentence), `risk` (why that sentence was replaced, blank if it was kept) and
+  `seconds`.
 - `results/shopper_run_20.csv` is the first run, before the stock lookup, on the first 20 rows.
 
 `seconds` runs from when the question was queued to its last token. The questions run together, so these times overlap
