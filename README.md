@@ -20,5 +20,12 @@ cell outputs when it is saved.
 `max_model_len=1024`. The short context caps the KV cache at about 28 MiB per shopper, so 20 at once need at most
 about 560 MiB.
 
-The last cell sends 20 questions from `Shopper_Question_Replay.csv` in one batch. It asks you to upload the file,
+The notebook sends 20 questions from `Shopper_Question_Replay.csv` in one batch. It asks you to upload the file,
 which is not stored in this repo.
+
+The last cell saves the run to `results/shopper_run_20.csv`, with one row per product SKU: `question`, `sku`,
+`reply` and `seconds`. `seconds` runs from when the question was queued to its last token. The questions run
+together, so these times overlap and do not add up to the batch time.
+
+To save to GitHub, create a fine-grained token for this repo only, with **Contents: Read and write**, and add it to
+Colab's Secrets panel as `GITHUB_TOKEN`. Without it, the notebook downloads the file instead.
