@@ -30,8 +30,9 @@ because different shops reuse the same SKU. Each reply then has two parts:
 1. **Stock sentence, written by code**, so it always matches the data. In an earlier run the model was given the stock
    but still said a sold-out size was available.
 2. **One follow-up sentence from the model** for the rest of the question. A keyword check looks for claims the model
-   can't support, such as a delivery promise or "it will fit", and replaces those sentences with a safe one. It can
-   miss unusual wording, so review replies before relying on them.
+   can't support, such as a delivery promise or "it will fit", and replaces those sentences with a safe one. A
+   follow-up that only repeats stock is dropped. The check can miss unusual wording, so review replies before relying
+   on them.
 
 **The default stock numbers are made up.** The notebook generates them as sample data. To use real stock, upload
 `/content/products.csv` in Colab with the columns `shop_domain`, `product_sku`, `size` and `stock`.
@@ -43,7 +44,7 @@ of the file. It asks you to upload the file, which is not stored in this repo.
 
 - `results/shopper_run_20_stock.csv` is written by the current notebook. It has `question`, `sku`, `size`,
   `stock_info` (the stock sentence), `stock_source` (`sample` or `real`), `reply` (what the shopper sees),
-  `model_text` (the model's own sentence), `risk` (why that sentence was replaced, blank if it was kept) and
+  `model_text` (the model's own sentence), `check` (whether that sentence was kept, dropped or replaced) and
   `seconds`.
 - `results/shopper_run_20.csv` is the first run, before the stock lookup, on the first 20 rows.
 
