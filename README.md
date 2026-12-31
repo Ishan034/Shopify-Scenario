@@ -13,3 +13,12 @@ Edit the notebook in one place at a time, because notebook merge conflicts are h
 
 This repo is public. Keep API keys in Colab's **Secrets** panel, never in a cell. The notebook is set to leave out
 cell outputs when it is saved.
+
+## Model setup
+
+`Shopify.ipynb` runs `Qwen/Qwen2.5-1.5B-Instruct` with vLLM on Colab's free T4 GPU, using `float16` and
+`max_model_len=1024`. The short context caps the KV cache at about 28 MiB per shopper, so 20 at once need at most
+about 560 MiB.
+
+The last cell sends 20 questions from `Shopper_Question_Replay.csv` in one batch. It asks you to upload the file,
+which is not stored in this repo.
